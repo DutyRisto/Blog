@@ -11,8 +11,6 @@ listing:
 ---
 
 ::: {.home-profile}
-![](images/avatar.svg){.home-avatar fig-alt="Ariste"}
-
 ::: {.home-bio}
 # Ariste
 

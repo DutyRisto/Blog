@@ -157,3 +157,8 @@ main.content table td, main.content table th { font-size: .92rem; }
 .post-nav .label { display: block; font-size: .8rem; color: $secondary; margin-bottom: .2rem; }
 .post-nav .next { text-align: right; grid-column: 2; }
 @media (max-width: 540px) { .post-nav { grid-template-columns: 1fr; } .post-nav .next { grid-column: 1; } }
+
+// ---------- logo in the top bar ----------
+.navbar-brand .navbar-logo, .navbar .navbar-logo { max-height: 32px; height: 32px; width: auto; border-radius: 7px; margin-right: .5rem; }
+.home-profile { margin-top: 1rem; }
+@media (max-width: 640px) { .home-profile { text-align: left; align-items: flex-start; } .social-links p { justify-content: flex-start; } }

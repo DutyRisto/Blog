@@ -3,17 +3,7 @@ title: "About"
 toc: false
 ---
 
-::: {.profile}
-![](images/avatar.svg){fig-alt="Profile picture"}
-
-::: {}
-**Ariste**<br>
-AI enthusiast · writes about AI from scratch<br>
-<!-- TODO: replace the avatar in images/ with your photo -->
-:::
-:::
-
-## Who we are
+## Who we are {#who}
 
 **AI From Scratch** explains one AI idea at a time, for everyone from curious beginners to working engineers. TODO: a few lines about you, your background, and why you started this blog.
 

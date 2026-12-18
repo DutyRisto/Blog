@@ -1,0 +1,16 @@
+---
+title: "Contact"
+toc: false
+---
+
+Questions, a topic you'd like explained, or a mistake to report? Reach me here. <!-- TODO: add the real links -->
+
+::: {.social-links}
+[<i class="bi bi-github"></i> GitHub](https://github.com/DutyRisto)
+[<i class="bi bi-linkedin"></i> LinkedIn]{.social-placeholder}
+[<i class="bi bi-twitter-x"></i> X]{.social-placeholder}
+[<i class="bi bi-youtube"></i> YouTube]{.social-placeholder}
+[<i class="bi bi-envelope"></i> Email]{.social-placeholder}
+:::
+
+You can also open an issue on the [blog's GitHub repository](https://github.com/DutyRisto/Blog/issues).

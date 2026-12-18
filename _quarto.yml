@@ -13,9 +13,11 @@ website:
     location: navbar
     type: overlay
   navbar:
+    logo: images/logo.svg
+    logo-alt: "AI From Scratch logo"
     right:
       - href: index.qmd
-        text: Posts
+        text: Home
       - href: topics.qmd
         text: Topics
       - href: skills.qmd
@@ -26,6 +28,8 @@ website:
         text: About
       - href: faq.qmd
         text: FAQ
+      - href: contact.qmd
+        text: Contact
   page-footer:
     left: "© 2026 AI From Scratch"
     right: "Built with [Quarto](https://quarto.org)"
