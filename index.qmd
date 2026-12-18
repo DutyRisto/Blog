@@ -1,0 +1,64 @@
+---
+pagetitle: "AI From Scratch"
+toc: false
+listing:
+  id: posts
+  contents: posts
+  sort: "date desc"
+  template: _partials/post-card.ejs
+  date-format: "MMMM D, YYYY"
+  fields: [title, description, date, categories, reading-time, path, image]
+  feed: true
+---
+
+::: {.home-profile}
+![](images/avatar.svg){.home-avatar fig-alt="Ariste"}
+
+::: {.home-bio}
+# Ariste
+
+Hi! I write **AI From Scratch**: one AI idea at a time, explained so anyone can get it, then rebuilt from scratch in a few lines of Python. <!-- TODO: your own words -->
+
+I cover **LLM inference, agents, alignment & safety and vision-language models**, for enterprise AI teams, forward deployed engineers and researchers. Beginners can stop after the first box; experts can go all the way to the code and the original paper.
+
+::: {.social-links}
+[<i class="bi bi-github"></i> GitHub](https://github.com/DutyRisto)
+[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE)
+[<i class="bi bi-twitter-x"></i> X](https://x.com/YOUR-HANDLE)
+[<i class="bi bi-youtube"></i> YouTube](https://www.youtube.com/@YOUR-CHANNEL)
+[<i class="bi bi-envelope"></i> Email](mailto:you@example.com)
+[<i class="bi bi-rss"></i> RSS](index.xml)
+:::
+:::
+:::
+
+::: {.topic-chips}
+[🧱 Foundations](topics.qmd#foundations)
+[🤖 Agents & Harness](topics.qmd#agents)
+[⚡ LLM Inference](topics.qmd#inference)
+[🛡️ Alignment & Safety](topics.qmd#safety)
+[👁️ Vision-Language Models](topics.qmd#vlm)
+:::
+
+::: {.panel-tabset .home-tabs}
+
+## <i class="bi bi-chevron-right"></i> Articles
+
+::: {#posts}
+:::
+
+## <i class="bi bi-chevron-right"></i> Code
+
+All the code from the blog lives in one GitHub repository, with one folder per article.
+
+[<i class="bi bi-github"></i> Code repository (coming soon)](https://github.com/YOUR-GITHUB-USER/YOUR-CODE-REPO){.colab-btn}
+
+## <i class="bi bi-chevron-right"></i> Skills
+
+My skills for AI agents, ready to copy. [See all skills →](skills.qmd)
+
+## <i class="bi bi-chevron-right"></i> Talks & videos
+
+*Nothing yet. Talks, YouTube videos and podcasts will be listed here.* <!-- TODO -->
+
+:::

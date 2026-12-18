@@ -1,0 +1,34 @@
+---
+title: "Skills"
+toc: false
+---
+
+Skills are small instruction files (a `SKILL.md`) that teach an AI agent such as Claude Code how to do a specific job the way I like it done. I share mine here: copy them, use them, improve them.
+
+::: {.callout-tip icon=false}
+## 🧩 How to use a skill
+
+1. Open the skill and download its `SKILL.md`.
+2. Put it in your agent's skills folder (for Claude Code: `~/.claude/skills/<skill-name>/SKILL.md`).
+3. Ask your agent to do the job: it picks up the skill automatically.
+:::
+
+## My skills
+
+::: {.skill-grid}
+::: {.skill-card}
+### 🧩 Your first skill
+*Coming soon.* One sentence on what it does and when to use it.
+
+[View SKILL.md](https://github.com/DutyRisto/Blog/tree/main/skills) · <span class="pill">writing</span>
+:::
+
+::: {.skill-card}
+### 🧩 Your second skill
+*Coming soon.* One sentence on what it does and when to use it.
+
+[View SKILL.md](https://github.com/DutyRisto/Blog/tree/main/skills) · <span class="pill">research</span>
+:::
+:::
+
+<!-- To add a skill: copy skills/_template/ to skills/<name>/, fill SKILL.md, then add a card above. -->

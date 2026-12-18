@@ -1,0 +1,86 @@
+---
+title: "FlashLoop, in 5 minutes"
+subtitle: "How to make looped transformers 1.6× faster and 6× lighter on memory, without retraining them"
+date: 2026-12-18
+categories: [Paper in 5 minutes, LLM Inference, Advanced]
+image: thumbnail.svg
+description: "Looped transformers reuse the same block many times. FlashLoop notices that later loops barely change anything, and skips most of that repeated work."
+---
+
+::: {.post-meta-strip}
+⏱️ 5 min read · 📄 [Yang & Liu (2026), *FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates*](https://arxiv.org/abs/2609.29812)
+:::
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| A **looped transformer** re-reads its own draft several times with the same block, like proofreading an essay four times in a row.
+| By the third or fourth pass, almost nothing changes, yet the model still re-reads every word and keeps a full copy of its notes for every pass.
+| **FlashLoop** only re-reads the words that are still changing, looks only at the parts that matter, and stores just the small differences between passes.
+:::
+
+## 2. How it works {#how-it-works}
+
+### Why loops are expensive
+
+A normal transformer stacks many *different* layers. A **looped transformer** (Ouro, Huginn) reuses *one* block several times: more thinking depth without more parameters. The catch is at inference: every loop is a full extra pass, and every loop keeps its **own KV cache**. So cost and memory grow with the number of loops.
+
+How bad is it? For a 32K-token prompt, Ouro-2.6B with 4 loops needs about **27 s and 48 GiB of KV cache**, versus about **3 s and 4 GiB** for LLaMA-3.1-8B.
+
+### Three observations: later loops are mostly redundant
+
+1. **Few tokens still change.** The set of tokens that change a lot shrinks with each loop, and the ones still changing in a late loop were mostly already changing in the previous one.
+2. **Few attention columns matter.** A small, stable set of "key" tokens explains most of the change in attention. In Ouro-1.4B's last loops, keeping **10%** of them recovers **over 90%** of the exact result.
+3. **Differences are small.** The KV cache of loop *r* is very close to loop *r−1*, so storing the *difference* in 4 bits loses far less than storing the whole thing in 4 bits.
+
+### Three tricks, one for each observation
+
+```{mermaid}
+flowchart TB
+  L1["Loop 1-2<br>full pass"] --> T["① Token-sparse update<br>only recompute tokens<br>that still change"]
+  T --> A["② Sparse attention<br>only attend to the top<br>key columns"]
+  A --> Q["③ KV-residual quantization<br>store only the 4-bit<br>difference vs previous loop"]
+  Q --> OUT["Same answer,<br>less work, less memory"]
+```
+
+**① Token-sparse updates.** After the first dense loops, each token gets a "how much did I change last loop?" score:
+
+$$
+s_i = \frac{\lVert H_i^{(r-1)} - H_i^{(r-2)} \rVert}{\lVert H_i^{(r-1)} \rVert + \varepsilon}
+$$
+
+> **In words:** compare a token's representation in the last two loops, relative to its size. Only the top-*k* most-changing tokens are recomputed; the rest reuse their previous state and KV.
+
+**② Sparse attention.** The previous loop tells you which key tokens got the most attention. The next loop attends only to those (8 to 12% for Ouro) and rescales the result so these few keys don't get over-weighted.
+
+**③ KV-residual quantization.** The first loop's KV cache is stored in INT4. Each later loop stores only the 4-bit **difference** from the previous loop, and only for the tokens that were updated. The 64 most recent tokens stay in full precision. (2-bit was too lossy.)
+
+All three are **training-free**: the sparsity levels are set once per model on 128 calibration texts, then frozen.
+
+### Results
+
+| Model | Accuracy change | Speedup | KV memory |
+|---|---|---|---|
+| Ouro-1.4B | +0.37 pts | 1.59× | 5.85× smaller |
+| Ouro-2.6B | −0.13 pts | 1.64× | 6.06× smaller |
+| Huginn-3.5B | +0.17 pts | 1.52× | 5.18× smaller |
+
+At 32K context, the KV cache shrinks by **20 GiB (−83%)**. Simpler alternatives do much worse: dropping 75% of the KV cache with H2O cost Ouro-1.4B over 7 points.
+
+## 3. Why it matters {#why}
+
+- **Looped models get practical.** Their pitch is "more reasoning depth for the same parameters"; FlashLoop removes much of the inference penalty that came with it.
+- **A general lesson for inference:** when a model repeats work, measure what actually changes between repetitions. The same "lazy update" idea shows up in diffusion models and in speculative decoding.
+- **Caveats:** "thinking" variants are more sensitive (Ouro-2.6B-Thinking drops from 59.0 to 55.6 on MATH-500); only two model families and five benchmarks were tested; settings are calibrated per model; and the speedups come from the authors' own engine on one GPU type.
+
+## 4. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Original paper:** [Yang & Liu (2026), *FlashLoop*](https://arxiv.org/abs/2609.29812) · [project page](https://superone77.github.io/FlashLoop/) · [code](https://github.com/Superone77/FlashLoop)
+- **Background on this blog:** [LLM inference in 2026, explained simply](../2026-12-18-llm-inference-2026/index.qmd) (KV cache, quantization, sparse attention)
+- **Build it yourself:** *coming soon: "Build a looped transformer from scratch"*
+:::

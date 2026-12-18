@@ -1,0 +1,164 @@
+---
+title: "Build a perceptron from scratch"
+subtitle: "The ancestor of every neural network, in about 30 lines of NumPy"
+date: 2026-12-18
+categories: [Build from scratch, Foundations, Beginner]
+image: thumbnail.svg
+description: "What a perceptron is, why it works, and how to code one yourself with nothing but NumPy."
+format:
+  html: default
+  ipynb: default
+jupyter: python3
+---
+
+::: {.post-meta-strip}
+⏱️ ~10 min read · 🧪 Runs on a laptop in under a second · 📦 Needs only `numpy` and `matplotlib`
+:::
+
+[▶ Open in Colab](https://colab.research.google.com/github/DutyRisto/Blog/blob/gh-pages/posts/2026-12-18-perceptron-from-scratch/index.ipynb){.colab-btn}
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| A perceptron decides "yes" or "no" by giving each clue a weight and adding them up.
+| It's like a judge with a scorecard: if the total score passes a threshold, the answer is yes.
+| Each time it gets an example wrong, it nudges the weights towards the right answer.
+:::
+
+*If you only read this box, you already get the main idea. Everything below is optional depth.*
+
+## 2. How it works {#how-it-works}
+
+Imagine you want to guess whether a student passes an exam from two clues: hours studied and hours slept. A perceptron gives each clue a **weight** (how much it matters), adds a **bias** (how strict the judge is), and checks whether the total is above zero.
+
+```{mermaid}
+flowchart LR
+  x1["x₁ (hours studied)"] -- "× w₁" --> S(("Σ + b"))
+  x2["x₂ (hours slept)"] -- "× w₂" --> S
+  S --> T{"> 0 ?"}
+  T -- yes --> P["pass (1)"]
+  T -- no --> F["fail (0)"]
+```
+
+The whole model fits in one line:
+
+$$
+\hat{y} = \begin{cases} 1 & \text{if } w_1 x_1 + w_2 x_2 + b > 0 \\ 0 & \text{otherwise} \end{cases}
+$$
+
+> **In words:** multiply each clue by how important it is, add them up, and say "yes" if the total is positive.
+
+**Learning** is just as simple. For each example, compare the guess $\hat{y}$ with the true answer $y$:
+
+$$
+w_i \leftarrow w_i + \eta \,(y - \hat{y})\, x_i \qquad b \leftarrow b + \eta \,(y - \hat{y})
+$$
+
+> **In words:** if the guess was right, $(y - \hat{y}) = 0$ and nothing changes. If it was wrong, push each weight a little ($\eta$ is the step size) in the direction that would have fixed the mistake.
+
+## 3. Build it from scratch {#build}
+
+### Step 1: the data
+
+We make 100 fake students in two groups that we can separate with a straight line.
+
+```{python}
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 50
+passed = rng.normal(loc=[8, 7], scale=1.0, size=(n, 2))   # studied & slept a lot
+failed = rng.normal(loc=[3, 3], scale=1.0, size=(n, 2))   # not so much
+
+X = np.vstack([passed, failed])
+y = np.array([1] * n + [0] * n)
+print(X.shape, y.shape)
+```
+
+### Step 2: the perceptron
+
+```{python}
+class Perceptron:
+    def __init__(self, n_features, lr=0.1):
+        self.w = np.zeros(n_features)  # one weight per clue
+        self.b = 0.0                   # the bias (threshold)
+        self.lr = lr                   # learning rate (eta)
+
+    def predict(self, X):
+        return (X @ self.w + self.b > 0).astype(int)
+
+    def fit(self, X, y, epochs=50, seed=0):
+        rng = np.random.default_rng(seed)
+        history = []
+        for _ in range(epochs):
+            mistakes = 0
+            for i in rng.permutation(len(X)):              # shuffle each epoch
+                xi, yi = X[i], y[i]
+                error = yi - self.predict(xi)          # -1, 0 or +1
+                self.w += self.lr * error * xi         # the learning rule
+                self.b += self.lr * error
+                mistakes += int(error != 0)
+            history.append(mistakes)
+            if mistakes == 0:                          # perfect: stop early
+                break
+        return history
+```
+
+That is the whole algorithm. Everything else is plumbing.
+
+### Step 3: train it
+
+```{python}
+model = Perceptron(n_features=2)
+history = model.fit(X, y)
+
+print("mistakes per epoch:", history)
+print("weights:", model.w.round(2), "bias:", round(model.b, 2))
+print("accuracy:", (model.predict(X) == y).mean())
+```
+
+### Step 4: see it work
+
+```{python}
+#| fig-cap: "The perceptron found a straight line that separates the two groups."
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(6, 4.5))
+ax.scatter(*passed.T, label="pass", marker="o")
+ax.scatter(*failed.T, label="fail", marker="x")
+
+# the decision boundary is where w1*x1 + w2*x2 + b = 0
+xs = np.linspace(X[:, 0].min() - 1, X[:, 0].max() + 1, 100)
+ax.plot(xs, -(model.w[0] * xs + model.b) / model.w[1], "k--", label="decision boundary")
+
+ax.set_xlabel("hours studied")
+ax.set_ylabel("hours slept")
+ax.legend()
+plt.show()
+```
+
+::: {.callout-warning collapse="true"}
+## ⚠️ What we simplified
+
+- The perceptron only learns problems that a **straight line** can separate. It famously fails on XOR. Fixing that needs several layers, which is the next post.
+- Real models use a smooth activation (sigmoid, ReLU) instead of a hard yes/no, so they can be trained with gradient descent.
+- We train one example at a time on 100 points; real training uses batches and much more data.
+:::
+
+## 4. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Original paper:** [Rosenblatt (1958), *The perceptron: a probabilistic model for information storage and organization in the brain*](https://doi.org/10.1037/h0042519)
+- **Try it yourself:** set `y` to the XOR pattern on four points and watch the mistakes never reach zero.
+- **Production version:** `sklearn.linear_model.Perceptron` does the same thing in one line.
+:::
+
+## Recap {.unnumbered}
+
+- A perceptron is a weighted vote followed by a yes/no threshold.
+- It learns by nudging weights only when it makes a mistake.
+- It can only draw straight lines, and that limit is why deep networks exist.

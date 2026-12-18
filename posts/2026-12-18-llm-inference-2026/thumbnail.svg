@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#2e2e33"/>
+<g font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle"><rect x="12" y="45" width="50" height="30" rx="5" fill="#6ea8fe"/><text x="37" y="64" fill="#1d1e20">prefill</text>
+<rect x="98" y="45" width="50" height="30" rx="5" fill="#f0a35e"/><text x="123" y="64" fill="#1d1e20">decode</text></g>
+<path d="M64 60 L94 60" stroke="#dadadb" stroke-width="2"/><path d="M90 55 L96 60 L90 65" fill="none" stroke="#dadadb" stroke-width="2"/>
+<g fill="#dadadb"><circle cx="110" cy="92" r="3"/><circle cx="120" cy="92" r="3"/><circle cx="130" cy="92" r="3"/><circle cx="140" cy="92" r="3"/></g>
+<text x="80" y="28" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#dadadb" text-anchor="middle">⚡ tokens/s</text></svg>

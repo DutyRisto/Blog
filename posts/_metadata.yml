@@ -1,0 +1,4 @@
+# Shared settings for every post in this folder
+author: "Ariste"
+title-block-banner: false
+comments: false   # set up giscus later if you want comments

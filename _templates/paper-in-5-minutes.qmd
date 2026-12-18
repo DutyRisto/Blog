@@ -1,0 +1,61 @@
+---
+# ============================================================
+# TEMPLATE: "Paper X in 5 minutes"
+# Copy this file to posts/YYYY-MM-DD-short-name/index.qmd
+# Replace everything in CAPITALS. Delete these comments.
+# Rule of thumb: max ~900 words, at most one tiny code snippet.
+# ============================================================
+title: "PAPER NICKNAME in 5 minutes"
+subtitle: "ONE SENTENCE: WHY THIS PAPER MATTERS"
+date: YYYY-MM-DD
+categories: [Paper in 5 minutes, TOPIC, LEVEL]   # TOPIC: Foundations | Agents & Harness | LLM Inference | Alignment & Safety | Vision-Language Models. LEVEL: Beginner | Intermediate | Advanced
+image: thumbnail.png                     # preview image shown on the home page card
+description: "SHORT SUMMARY SHOWN ON THE HOME PAGE"
+---
+
+::: {.post-meta-strip}
+⏱️ 5 min read · 📄 [AUTHORS (YEAR), *FULL PAPER TITLE*](LINK)
+:::
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| LINE 1: the problem before this paper.
+| LINE 2: the analogy.
+| LINE 3: what the paper changed.
+:::
+
+## 2. How it works {#how-it-works}
+
+THREE OR FOUR SHORT PARAGRAPHS. ONE DIAGRAM.
+
+```{mermaid}
+flowchart LR
+  A[INPUT] --> B[KEY IDEA]
+  B --> C[OUTPUT]
+```
+
+## 3. The idea in a few lines of code {#code}
+
+Not a full implementation, just enough to make the idea concrete.
+
+```python
+# 5-15 LINES THAT SHOW THE CORE TRICK
+```
+
+## 4. Why it matters {#why}
+
+- WHAT IT ENABLED
+- WHERE YOU MEET IT TODAY
+
+## 5. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Original paper:** [AUTHORS (YEAR), *TITLE*](LINK)
+- **Build it yourself:** LINK TO A "BUILD X FROM SCRATCH" POST (when it exists)
+- **Best follow-up read:** LINK
+:::

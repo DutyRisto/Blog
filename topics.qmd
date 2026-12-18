@@ -1,0 +1,85 @@
+---
+title: "Topics"
+toc: false
+---
+
+The blog is organised in five topics. Each one has quick reads (**Paper X in 5 minutes**), deep dives that explain a whole field simply, and **Build X from scratch** posts with code. Articles marked ✅ are already online; the rest are coming.
+
+## 🧱 Foundations {#foundations}
+
+The building blocks everything else rests on: neurons, gradients, attention, transformers.
+
+**For:** Everyone, start here
+
+::: {.topic-plan}
+**On the menu**
+
+- Build a perceptron from scratch ✅
+- Attention Is All You Need, in 5 minutes ✅
+- Build backpropagation from scratch
+- Build a mini-GPT from scratch
+:::
+
+## 🤖 Agents & Harness {#agents}
+
+How an LLM becomes an agent: tool calling, loops, memory, sub-agents, and harnesses that improve themselves.
+
+**For:** Engineers, forward deployed engineers, researchers
+
+::: {.topic-plan}
+**On the menu**
+
+- Harness engineering, explained simply ✅
+- Build tool calling from scratch
+- ReAct, in 5 minutes
+- Build a coding agent in 200 lines
+:::
+
+## ⚡ LLM Inference {#inference}
+
+What happens when you call a model in production: tokens, KV cache, batching, quantization, speculative decoding, and what drives latency and cost.
+
+**For:** Enterprise AI teams, forward deployed engineers, researchers
+
+::: {.topic-plan}
+**On the menu**
+
+- LLM inference in 2026, explained simply ✅
+- FlashLoop, in 5 minutes ✅
+- Build a KV cache from scratch
+- Speculative decoding, in 5 minutes
+- Build 8-bit quantization from scratch
+- Latency and cost: what a token really costs
+- Paged attention (vLLM), in 5 minutes
+:::
+
+## 🛡️ Alignment & Safety {#safety}
+
+How we make models helpful, honest and harmless, and how we check: RLHF, DPO, reward hacking, red teaming, interpretability.
+
+**For:** Researchers, and anyone deploying models to real users
+
+::: {.topic-plan}
+**On the menu**
+
+- Build RLHF's reward model from scratch
+- Build DPO from scratch
+- Reward hacking, in 5 minutes
+- Constitutional AI, in 5 minutes
+- Build a linear probe for interpretability
+:::
+
+## 👁️ Vision-Language Models {#vlm}
+
+Models that see and read: image patches, CLIP, and how an LLM learns to describe a picture.
+
+**For:** Engineers and researchers
+
+::: {.topic-plan}
+**On the menu**
+
+- Build a Vision Transformer (ViT) from scratch
+- Build CLIP from scratch
+- LLaVA, in 5 minutes
+- How a VLM reads a document
+:::

@@ -1,0 +1,108 @@
+---
+# ============================================================
+# TEMPLATE: "Build X from scratch"
+# Copy this file to posts/YYYY-MM-DD-short-name/index.qmd
+# Replace everything in CAPITALS. Delete these comments.
+# ============================================================
+title: "Build CONCEPT from scratch"
+subtitle: "ONE SENTENCE PROMISE, e.g. 'A working neural network in 60 lines of NumPy'"
+date: YYYY-MM-DD
+categories: [Build from scratch, TOPIC, LEVEL]   # TOPIC: Foundations | Agents & Harness | LLM Inference | Alignment & Safety | Vision-Language Models. LEVEL: Beginner | Intermediate | Advanced
+image: thumbnail.png                     # preview image shown on the home page card (png or svg)
+description: "SHORT SUMMARY SHOWN ON THE HOME PAGE"
+format:
+  html: default
+  ipynb: default        # also publishes a notebook, used for the Colab link
+jupyter: python3
+---
+
+::: {.post-meta-strip}
+⏱️ ~XX min read · 🧪 Runs on a laptop in under a minute · 📦 Needs only `numpy` (and `matplotlib` for plots)
+:::
+
+[▶ Open in Colab](https://colab.research.google.com/github/DutyRisto/Blog/blob/gh-pages/posts/YYYY-MM-DD-short-name/index.ipynb){.colab-btn}
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| LINE 1: what problem it solves, in everyday words.
+| LINE 2: the analogy ("It's like ...").
+| LINE 3: the one trick that makes it work.
+:::
+
+*If you only read this box, you already get the main idea. Everything below is optional depth.*
+
+## 2. How it works {#how-it-works}
+
+Explain the mechanism in plain language. One idea per paragraph. No jargon without a definition.
+
+```{mermaid}
+flowchart LR
+  A[INPUT] --> B[STEP 1]
+  B --> C[STEP 2]
+  C --> D[OUTPUT]
+```
+
+The one equation worth knowing (optional, always followed by a plain-English reading):
+
+$$
+y = f(x)
+$$
+
+> **In words:** EXPLAIN THE EQUATION AS A SENTENCE.
+
+## 3. Build it from scratch {#build}
+
+We build it in small steps. Each block runs on its own.
+
+### Step 1: the data
+
+```{python}
+import numpy as np
+rng = np.random.default_rng(0)
+# CREATE A TINY TOY DATASET HERE
+```
+
+### Step 2: the core idea in code
+
+```{python}
+# THE HEART OF THE CONCEPT, 10-40 LINES
+```
+
+### Step 3: train / run it
+
+```{python}
+# LOOP, PRINT PROGRESS
+```
+
+### Step 4: see it work
+
+```{python}
+#| fig-cap: "WHAT THE READER SHOULD NOTICE IN THIS PLOT"
+import matplotlib.pyplot as plt
+# PLOT THE RESULT
+```
+
+::: {.callout-warning collapse="true"}
+## ⚠️ What we simplified
+
+List the shortcuts taken compared with real implementations (no batching, no GPU, tiny data...).
+:::
+
+## 4. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Original paper:** [AUTHORS (YEAR), *TITLE*](LINK)
+- **Next step:** WHAT TO TRY NEXT (exercise for the reader)
+- **Production version:** HOW THE REAL LIBRARY DOES IT (e.g. PyTorch `nn.Module`)
+:::
+
+## Recap {.unnumbered}
+
+- ONE-LINE TAKEAWAY 1
+- ONE-LINE TAKEAWAY 2
+- ONE-LINE TAKEAWAY 3

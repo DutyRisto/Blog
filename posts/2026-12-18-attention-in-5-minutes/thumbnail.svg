@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#2e2e33"/>
+<g font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#dadadb">
+<text x="10" y="25">the</text><text x="10" y="50">cat</text><text x="10" y="75">sat</text><text x="10" y="100">it</text>
+<text x="118" y="25">the</text><text x="118" y="50">cat</text><text x="118" y="75">sat</text><text x="118" y="100">it</text></g>
+<g stroke="#6ea8fe" fill="none"><path d="M28 97 L112 47" stroke-width="5" opacity=".9"/><path d="M28 97 L112 22" stroke-width="1.2" opacity=".5"/><path d="M28 97 L112 72" stroke-width="1.5" opacity=".5"/><path d="M28 97 L112 97" stroke-width="2" opacity=".6"/></g>
+</svg>

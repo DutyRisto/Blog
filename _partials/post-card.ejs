@@ -1,0 +1,11 @@
+<% for (const item of items) { %>
+<article class="post-entry">
+<% if (item.image) { %><img class="entry-thumb" src="<%- item.image %>" alt=""><% } %>
+<div class="entry-body">
+<h2><%= item.title %></h2>
+<% if (item.description) { %><div class="entry-content"><%= item.description %></div><% } %>
+<div class="entry-footer"><span><%= item.date %></span><% if (item['reading-time']) { %> · <span><%= item['reading-time'] %></span><% } %><% for (const c of (item.categories || [])) { %><span class="entry-tag"><%= c %></span><% } %></div>
+</div>
+<a class="entry-link" href="<%- item.path %>" aria-label="<%= item.title %>"></a>
+</article>
+<% } %>

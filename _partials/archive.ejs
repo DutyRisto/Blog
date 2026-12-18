@@ -1,0 +1,14 @@
+<%
+const byYear = {};
+for (const item of items) {
+const y = (item.date || '').toString().slice(-4) || 'Undated';
+(byYear[y] = byYear[y] || []).push(item);
+}
+for (const year of Object.keys(byYear).sort().reverse()) { %>
+<h2 class="archive-year"><%= year %> <small style="font-size:.9rem;opacity:.6">(<%= byYear[year].length %>)</small></h2>
+<% for (const item of byYear[year]) { %>
+<div class="archive-entry">
+<span class="archive-date"><%= item.date %></span>
+<a href="<%- item.path %>"><%= item.title %></a>
+</div>
+<% } } %>

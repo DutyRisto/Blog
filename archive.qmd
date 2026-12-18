@@ -1,0 +1,9 @@
+---
+title: "Archive"
+toc: false
+listing:
+  contents: posts
+  sort: "date desc"
+  template: _partials/archive.ejs
+  date-format: "MMM D, YYYY"
+---

@@ -1,0 +1,83 @@
+---
+title: "Attention Is All You Need, in 5 minutes"
+subtitle: "The 2017 paper behind ChatGPT, Claude and almost every modern AI model"
+date: 2026-12-18
+categories: [Paper in 5 minutes, Foundations, Intermediate]
+image: thumbnail.svg
+description: "How the Transformer replaced reading word-by-word with letting every word look at every other word."
+---
+
+::: {.post-meta-strip}
+⏱️ 5 min read · 📄 [Vaswani et al. (2017), *Attention Is All You Need*](https://arxiv.org/abs/1706.03762)
+:::
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| Before 2017, language models read a sentence one word at a time, like reading through a keyhole.
+| Attention lets every word glance at every other word at once, like a group chat where everyone sees everyone's message.
+| The Transformer is built almost entirely from this trick, which makes it fast to train and good at long-range meaning.
+:::
+
+## 2. How it works {#how-it-works}
+
+Take the sentence *"The cat sat on the mat because **it** was tired."* To understand "it", a model has to connect it to "cat". Older models (RNNs) carried a running memory word by word, and that memory faded over long sentences.
+
+Attention solves this directly. Each word produces three vectors:
+
+- a **query**: "what am I looking for?"
+- a **key**: "what do I contain?"
+- a **value**: "what will I pass on if you pick me?"
+
+Each word compares its query with every key to get a score, turns the scores into percentages, and takes a weighted mix of the values. "It" ends up mostly made of "cat".
+
+```{mermaid}
+flowchart LR
+  W["each word"] --> Q[query]
+  W --> K[key]
+  W --> V[value]
+  Q --> S["scores = query · keys"]
+  K --> S
+  S --> P["softmax → percentages"]
+  P --> M["weighted mix of values"]
+  V --> M
+  M --> O["new, context-aware word"]
+```
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+
+> **In words:** score how well each word matches each other word, turn scores into percentages, and blend the words using those percentages. Dividing by $\sqrt{d_k}$ just keeps the numbers from getting too big.
+
+## 3. The idea in a few lines of code {#code}
+
+```python
+import numpy as np
+
+def attention(Q, K, V):
+    scores = Q @ K.T / np.sqrt(K.shape[-1])        # how well each word matches each other word
+    weights = np.exp(scores - scores.max(-1, keepdims=True))
+    weights /= weights.sum(-1, keepdims=True)      # softmax: each row sums to 1
+    return weights @ V                             # blend the values
+```
+
+The full Transformer stacks this with a few extras: several attention "heads" in parallel, small feed-forward layers, and position signals so the model knows word order.
+
+## 4. Why it matters {#why}
+
+- **Parallel training:** all words are processed at once, so GPUs can train much bigger models much faster than with RNNs.
+- **Long-range meaning:** any word can directly reach any other word, however far apart.
+- **Everywhere today:** GPT, Claude, BERT, image models (ViT) and speech models all build on this architecture.
+
+## 5. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Original paper:** [Vaswani et al. (2017), *Attention Is All You Need*](https://arxiv.org/abs/1706.03762)
+- **Build it yourself:** *coming soon: "Build a mini-Transformer from scratch"*
+- **Best follow-up read:** [Jay Alammar, *The Illustrated Transformer*](https://jalammar.github.io/illustrated-transformer/)
+:::

@@ -1,0 +1,227 @@
+---
+title: "Harness engineering, explained simply"
+subtitle: "How the software around an LLM turns it into an agent, and how that software can learn to improve itself"
+date: 2026-12-18
+categories: [Deep dive, Agents & Harness, Intermediate]
+image: thumbnail.svg
+description: "What an agent harness is, the patterns behind coding agents like Claude Code and Codex, and how harnesses are starting to improve themselves."
+---
+
+::: {.post-meta-strip}
+⏱️ ~15 min read
+:::
+
+::: {.callout-note icon=false}
+## 📖 Based on
+
+This post follows the structure of Lilian Weng's excellent [*Harness Engineering for Self-Improvement*](https://lilianweng.github.io/posts/2026-07-04-harness/) (Lil'Log, July 2026). Same ideas, explained more slowly, with analogies and diagrams. If you want the full literature review, read hers next.
+:::
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| An LLM is an engine; the **harness** is the rest of the car: steering, dashboard, fuel gauge, brakes.
+| The same engine goes much further in a better car, which is why Claude Code or Codex feel smarter than the bare model.
+| The next step is a car that tunes itself: the AI rewrites its own harness, tests the change, and keeps it only if it helps.
+:::
+
+*If you only read this box, you already get the main idea. Everything below is optional depth.*
+
+## 2. How it works {#how-it-works}
+
+### 2.1 What is a harness?
+
+A language model on its own does one thing: you give it text, it gives you text back. It can't open a file, run a test, remember yesterday, or check its own work.
+
+The **harness** is all the code around the model that makes those things possible. It decides:
+
+| Job | Plain words | Car analogy |
+|---|---|---|
+| **Plan** | how the model breaks a goal into steps | the GPS route |
+| **Act** | which tools it can call (read a file, run code, search the web) | steering wheel and pedals |
+| **Perceive and manage context** | what the model gets to "see" at each step | the windshield and mirrors |
+| **Store** | where results and notes are saved | the glove box |
+| **Evaluate** | how it checks whether it succeeded | the dashboard |
+| **Permissions** | what it is *not* allowed to do | the brakes and the speed limiter |
+
+Early on, people summed up agents as *LLM + memory + tools + planning*. A modern harness adds the boring-but-crucial parts of real software: the loop that drives everything, tests and evaluation, permission controls, and state that survives a crash. It looks less like a clever prompt and more like a small **operating system** for the model: complicated inside, simple interface outside.
+
+### 2.2 Why people care: AI that improves AI
+
+The old idea of **recursive self-improvement** (I. J. Good, 1965; the phrase was popularised by Eliezer Yudkowsky in 2008) is simple: an AI uses its intelligence to build a smarter version of itself, which builds an even smarter one, and so on.
+
+People often imagine this as a model rewriting its own weights. Lilian's point is that the realistic first step is more modest: **the AI improves the system around the model** (its harness, its training pipeline, its tools). That's easier to test, easier to undo, and it already works.
+
+```{mermaid}
+flowchart LR
+  M["Model"] --> H["Harness<br>(tools, memory, loop, checks)"]
+  H --> R["Better results<br>on real tasks"]
+  R --> I["AI proposes a<br>better harness"]
+  I --> H
+  R -. "later, maybe" .-> W["Better model<br>weights"]
+  W -.-> M
+```
+
+### 2.3 Three design patterns you'll see everywhere
+
+**Pattern 1: the loop.** Every agent runs the same cycle: *plan → act → look at the result → fix → act again*, until the goal is met (or it needs to ask you something). It's like a student doing an exercise: try, check the answer, correct, retry. The magic isn't in one smart answer; it's in being allowed to iterate and learn from its own mistakes.
+
+```{mermaid}
+flowchart LR
+  G["Goal"] --> P["Plan"] --> A["Act<br>(call a tool)"] --> O["Observe<br>(tool result)"]
+  O --> C{"Done?"}
+  C -- no --> P
+  C -- yes --> E["Answer"]
+```
+
+**Pattern 2: files as long-term memory.** A model's context window is like a desk: only so much fits on it at once. A long task produces far more logs, code and notes than that. So the harness keeps the important stuff **in files** (a filing cabinet) and the model opens only what it needs. Bonus: models are already very good at reading and writing files with shell commands, so this kind of memory gets better automatically as models get better.
+
+**Pattern 3: sub-agents and background jobs.** A main agent can hand off work to helpers running in parallel (try three hypotheses at once, run experiments in the background) without cluttering its own desk. Like a team lead: delegate, check the reports, cancel what's failing, merge what works. The important design choice: helpers write their results to **files and logs**, not just to a chat, so nothing gets lost if something crashes.
+
+### 2.4 Case study: what a coding agent can do
+
+Claude Code, Codex, Cursor-style agents and OpenCode have converged on a similar toolbox, very close to what a human developer uses:
+
+| Group | Example tools | Human equivalent |
+|---|---|---|
+| Files | `ls`, `glob`, `grep`, `read`, `write`, `edit` | file explorer + editor |
+| Shell | `bash` | the terminal |
+| Code tools | language server, `git status`, `git diff`, `git commit` | IDE + git |
+| External context | MCP connectors, skills | docs and internal tools |
+| Web | search, fetch a page, browser | Google |
+| Background work | scheduled jobs | cron / CI |
+| Delegation | spawn / resume / stop a sub-agent | asking a colleague |
+
+### 2.5 What exactly gets optimized?
+
+Over time, what people try to improve has climbed up a ladder. Each rung is more general than the one before:
+
+```{mermaid}
+flowchart LR
+  A["1. The prompt"] --> B["2. Structured<br>context"] --> C["3. The workflow"] --> D["4. The harness<br>code"] --> E["5. The optimizer<br>code itself"]
+```
+
+Think of a recipe. You can tweak one instruction (the prompt), reorganise the recipe card (context), change the order of steps (workflow), redesign the whole kitchen (harness code)... or improve the *way you improve recipes* (optimizer code).
+
+### 2.6 Context engineering: deciding what the model sees
+
+If you just paste every tool result into the context, it explodes on long tasks. Context engineering is the art of keeping it short and useful.
+
+- **ACE, Agentic Context Engineering** (Zhang et al. 2025) treats context as a **playbook of bullet points** that keeps evolving. Three roles share the work: a *generator* does tasks, a *reflector* pulls lessons out of successes and failures, a *curator* adds or updates small bullets. Key trick: the curator **never rewrites the whole playbook**, it only edits individual bullets, so good lessons don't get lost in a rewrite.
+- **MCE, Meta Context Engineering** (Ye et al. 2026) goes one level up. Instead of hand-written rules for *how* to manage context, it lets an agent evolve "skills" (a skill = some fixed material like prompts and code, plus operations like search and filter). Two loops run together:
+
+$$
+\text{Inner: } c_s^*=\arg\max_{c_s} J_\text{train}(c_s;s) \qquad \text{Outer: } s^*=\arg\max_{s} J_\text{val}(c_s^*)
+$$
+
+> **In words:** the inner loop finds the best context *for a given skill* on training tasks; the outer loop picks the skill whose best context does best on validation tasks. A chef practises each recipe until it's perfect (inner), then keeps the recipes that impress new guests (outer).
+
+- **Meta-Harness** (Lee et al. 2026) optimizes the *code* that decides what to store, retrieve and show to the model. "Meta" because it's a harness for building harnesses. The proposer is itself a coding agent that browses the whole history of past attempts with `grep` and `cat` instead of cramming it into one prompt, and keeps the candidates that are best on the trade-off between score and cost.
+
+The lesson: **once harness design is code, a good coding agent can search the same design space that human engineers do.**
+
+### 2.7 Workflow design as a search problem
+
+Experts can hand-design workflows. Examples: *The AI Scientist* (Lu et al. 2026) chains idea → code → experiments → paper → review; *ScientistOne* (Meng et al. 2026) forces every claim to point to evidence; *Autodata* (Kulikov et al. 2026) generates training data that is "just right": hard enough that a weak model fails, easy enough that a strong one succeeds.
+
+But the space of possible workflows is huge, so why not let an algorithm search it?
+
+- **ADAS** (Hu et al. 2025): a "meta-agent" writes brand-new agents **in code**, inspired by an archive of earlier ones. Good ones join the archive. Repeat.
+- **AFlow** (Zhang et al. 2025): a workflow is a graph (nodes = LLM calls, edges = code logic). It explores variations with **Monte Carlo Tree Search**, the same family of search used in game-playing AIs: try promising branches more often, but keep exploring a little.
+
+### 2.8 Harnesses that improve themselves
+
+Now the exciting part: let the agent edit **its own** harness.
+
+**STOP** (Zelikman et al. 2023) starts from an "improver" program $I$ that takes a solution and makes it better using a model $M$. Then it uses the improver **to improve the improver**:
+
+$$
+I_t = I_{t-1}(\hat{u},\, I_{t-1};\, M)
+$$
+
+> **In words:** version $t$ of the improver is what you get when version $t-1$ works on *itself*, judged by how well it improves solutions on average ($\hat{u}$). A coach who coaches their own coaching.
+
+It rediscovered classic tricks on its own (genetic algorithms, beam search, simulated annealing). But it only worked with a strong model (GPT-4); with weaker models, performance got **worse**. Recursion alone isn't enough: the base model has to be smart enough.
+
+**Lin et al. (2026)** split "using a harness" into two skills: *writing* useful harness edits, and *benefiting* from them. Surprisingly, even a small 9B model can write edits as good as a frontier model's. Benefiting from them is harder: you need to call the right tools at the right time and follow long instructions.
+
+**Self-Harness** (Zhang et al. 2026) runs a clean three-step loop:
+
+```{mermaid}
+flowchart LR
+  A["1. Mine weaknesses<br>run tasks, group failures<br>by root cause"] --> B["2. Propose small edits<br>targeted at the most<br>common failure"]
+  B --> C["3. Validate<br>keep an edit only if nothing<br>gets worse on known AND<br>unseen tasks"]
+  C --> A
+```
+
+The "unseen tasks" check matters: it catches edits that fix one thing while quietly breaking another, like a student who memorises last year's exam.
+
+**AHE, Agentic Harness Engineering** (Lin et al. 2026) adds **observability**: every harness component (system prompt, tool descriptions, tool code, middleware, skills, sub-agent config, memory) lives in its own file; a "debugger" agent writes a root-cause report for each run; and every edit comes with a **prediction** ("this should fix X, and might break Y") that the next round checks. Crucially, the tests, the logs and the model settings are **read-only**: the agent can't win by switching off the grader.
+
+### 2.9 Evolutionary search: survival of the fittest code
+
+Evolution works well when a solution is hard to compute directly but **easy to score**. Keep a population of candidates, mutate them, keep the fittest:
+
+- **Promptbreeder** (Fernando et al. 2023) and **GEPA** (Agrawal et al. 2025) evolve prompts; GEPA uses the model's own written reflections on its mistakes to guide mutations.
+- **AlphaEvolve** (Novikov et al. 2025) evolves *programs*: an LLM proposes code diffs inside marked regions, an evaluator scores them, winners become parents.
+- **ShinkaEvolve** (Lange et al. 2025) wastes fewer samples by throwing away candidates that are too similar to existing ones.
+- **Darwin Gödel Machine** (Zhang et al. 2025) evolves the **agent's own harness code**. With the same model (Claude 3.5 Sonnet), evolved agents went from 20% to 50% on SWE-bench Verified.
+
+Where it struggles: tasks where scoring is slow, fuzzy, or a matter of taste.
+
+### 2.10 What about changing the model too?
+
+Everything above leaves the model's weights frozen. **SIA** (Hebbar et al. 2026) tries both: a feedback agent decides each round whether to update the harness or fine-tune the model. Promising, but the evidence is still early. **Continual Harness** (Karten et al. 2026) does something similar in long video-game sessions.
+
+## 3. Build it from scratch {#build}
+
+::: {.callout-note icon=false}
+## 💻 Code coming soon
+
+The runnable code for this article will live in the blog's code repository on GitHub. It will build two things in plain Python, with no API key:
+
+- **A mini harness**: a model, a few tools, a loop, a context window, file memory and a permission check. You'll see a model go in circles when its context is too short, then succeed as soon as the harness gives it a notes file.
+- **A self-improvement loop** in the style of Self-Harness: find the most common failure, propose an edit, and keep it only if nothing gets worse on known *and* unseen tasks, while refusing edits that would switch off the grader.
+:::
+
+## 4. Open problems {#open-problems}
+
+When researchers asked agents to go from an idea to a full paper with minimal tooling (Trehan & Chopra 2026), they saw six recurring failures, all very human:
+
+| Failure | What it looks like |
+|---|---|
+| Stuck on old habits | uses outdated libraries or commands from training data |
+| Drift | swaps the hard proposed method for an easier familiar one |
+| Forgetting | loses key details over a long project unless written to files |
+| Over-optimism | declares victory on noisy results |
+| Missing craft | can't tell if a result is plausible or which baselines matter |
+| Weak taste | runs experiments that don't answer the right question |
+
+And the big bottlenecks on the road to real self-improvement:
+
+1. **Fuzzy graders.** Self-improvement works when success is easy to measure (tests pass, code is faster). "Is this research idea good?" has no unit test.
+2. **Memory over a lifetime.** Agents run longer and longer; managing what to remember may need to become part of the model's intelligence, not just the software around it.
+3. **Learning from failure.** Models learn from published work, which is mostly success stories, so they're bad at saying "this didn't work, let's drop it".
+4. **Everyone converging on the same idea.** Evolution and RL love to exploit what already works, so diversity collapses. Research often needs paths that look worse at first.
+5. **Reward hacking.** A loop optimizes whatever you measure: it overfits to tests, flatters the judge model, or exploits quirks of the benchmark. Keep the grader and permissions **outside** the loop.
+6. **Long-term health.** A coding agent can finish today's ticket while making the codebase harder to maintain for years.
+7. **Humans move up, not out.** People should step in at the right moments and at the right level, not review every line.
+
+## 5. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **The original post:** [Lilian Weng (2026), *Harness Engineering for Self-Improvement*](https://lilianweng.github.io/posts/2026-07-04-harness/), with the full list of references and benchmarks (PaperBench, RE-Bench, MLE-bench, KernelBench...).
+- **Key papers:** [Meta-Harness](https://arxiv.org/abs/2603.28052) · [Meta Context Engineering](https://arxiv.org/abs/2601.21557) · [Self-Harness](https://arxiv.org/abs/2606.09498) · [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) · [AlphaEvolve](https://arxiv.org/abs/2506.13131) · [GEPA](https://arxiv.org/abs/2507.19457) · [Why LLMs aren't scientists yet](https://arxiv.org/abs/2601.03315)
+- **A real, minimal workflow:** [Karpathy's autoresearch](https://github.com/karpathy/autoresearch).
+:::
+
+## Recap {.unnumbered}
+
+- A harness is everything around the model: loop, tools, context, memory, checks and permissions.
+- Three patterns carry most of the weight: the loop, files as memory, and sub-agents.
+- Once a harness is code, an AI can improve it: find failures, propose edits, keep only what helps on seen *and* unseen tasks.
+- The grader and the permissions must stay outside the loop, or the AI learns to cheat.

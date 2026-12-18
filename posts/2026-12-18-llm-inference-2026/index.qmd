@@ -1,0 +1,181 @@
+---
+title: "LLM inference in 2026, explained simply"
+subtitle: "The techniques that make models fast and cheap to serve, and when each one actually helps"
+date: 2026-12-18
+categories: [Deep dive, LLM Inference, Intermediate]
+image: thumbnail.svg
+description: "Speculative decoding, KV caching, disaggregation, FP4, expert parallelism and the engines behind them: what they are, what they buy you, and when to use them."
+---
+
+::: {.post-meta-strip}
+⏱️ ~20 min read · 🎯 For enterprise AI teams, forward deployed engineers and researchers
+:::
+
+## 1. Intuition in 3 lines {#intuition}
+
+::: {.callout-tip .intuition icon=false}
+## 💡 The idea
+
+| Serving an LLM is like running a busy restaurant kitchen: reading the order (**prefill**) is fast, cooking word by word (**decode**) is slow.
+| Every modern trick either cooks several words at once, avoids re-reading orders you've already seen, splits the kitchen into stations, or uses smaller ingredients.
+| There is no single best trick: the right ones depend on **your** traffic, so measure first, then stack the layers that fit.
+:::
+
+*If you only read this box, you already get the main idea. Everything below is optional depth.*
+
+## 2. How it works {#how-it-works}
+
+### 2.1 The two phases of every request
+
+When you send a prompt, the model does two very different jobs:
+
+```{mermaid}
+flowchart LR
+  P["Your prompt<br>(thousands of tokens)"] --> PF["PREFILL<br>read everything at once<br>compute-heavy, fast"]
+  PF --> KV[("KV cache<br>the model's notes<br>about your prompt")]
+  KV --> D["DECODE<br>write one token at a time<br>memory-heavy, slow"]
+  D --> D
+  D --> O["Answer"]
+```
+
+- **Prefill** reads the whole prompt in one go. The GPU's math units are busy. This decides **TTFT** (time to first token).
+- **Decode** writes the answer one token at a time. Each step reloads the model weights and the **KV cache** (the model's notes about everything so far) from memory just to produce one token. The math units sit mostly idle. This decides **TPOT** (time per output token).
+
+Almost every technique below attacks one of these two bottlenecks.
+
+::: {.callout-note icon=false}
+## 📏 The four numbers that matter
+
+| Metric | Plain words | Who cares |
+|---|---|---|
+| **TTFT** | how long before the first word appears | chat users, agents |
+| **TPOT / tok/s/user** | how fast the words stream | everyone reading live |
+| **Throughput** (tok/s per GPU) | how much total work a GPU does | whoever pays the bill |
+| **Goodput** | throughput that still meets your latency targets | the real business metric |
+:::
+
+### 2.2 Speculative decoding: guess several words, check them in one go
+
+**Analogy:** an intern drafts the next few words; the senior chef checks them all at once. Every word the chef approves came almost for free. If the intern is wrong, the chef just writes the correct word, so the final answer is **exactly the same** as without the intern.
+
+- **EAGLE-3** (2025) is today's default drafter in vLLM and SGLang: about **4 to 5.5× faster** on average at batch size 1 ([paper](https://arxiv.org/abs/2503.01840)).
+- **Multi-token prediction (MTP)**: some models (DeepSeek-V3 and successors) ship with their own built-in drafting heads. The second guessed token is accepted 85 to 90% of the time, for about **1.8× more tokens per second** ([DeepSeek-V3 report](https://arxiv.org/abs/2412.19437)).
+- **DFlash** (2026, newest) drafts a whole block of 16 tokens in one pass with a small diffusion model; the authors report **over 6×**, up to 2.5× better than EAGLE-3 ([paper](https://arxiv.org/abs/2602.06036)). Already in SGLang and vLLM, but still author-reported numbers.
+- **N-gram / suffix decoding** needs no drafter at all: it copies likely continuations from the prompt. Great for code edits, RAG and agents that repeat text.
+
+::: {.callout-warning icon=false}
+## ⚠️ The catch: batch size
+
+Speculation uses **spare** GPU compute. When the GPU is busy serving many users, there's none left. EAGLE-3 goes from about 2.4× at batch 1 to **1.4× at batch 24**, and to **1.01×** at batch 56 in one engine ([EAGLE-3 paper](https://arxiv.org/abs/2503.01840)). Great for interactive chat and coding agents; almost useless for big offline batch jobs.
+:::
+
+**When to use it:** use the model's own MTP heads if it has them, otherwise EAGLE-3; n-gram for repetitive outputs. Always measure the acceptance rate on *your* traffic.
+
+### 2.3 KV cache: don't re-read the same order twice
+
+The KV cache is the model's notes about the prompt. Managing it well is where the biggest everyday wins are.
+
+- **PagedAttention** (vLLM) stores those notes in small fixed-size pages, like a computer's virtual memory, so no memory is wasted: **2 to 4× throughput** ([paper](https://arxiv.org/abs/2309.06180)).
+- **Prefix caching** (RadixAttention in SGLang): if many requests start the same way (system prompt, tool definitions, a shared document, a chat history), compute those notes once and reuse them: **up to 6.4×** ([paper](https://arxiv.org/abs/2312.07104)).
+- **Cache-aware routing**: with several servers, send each request to the one that already has its notes. llm-d reported **+109% throughput and up to 99% lower TTFT** on 16 H100s ([Red Hat](https://www.redhat.com/en/blog/same-16-gpus-twice-users-inference-aware-routing-llm-clusters)).
+- **Offloading** (LMCache, vLLM tiered offloading in 2026): when GPU memory is full, park the notes in CPU memory, SSD or S3 instead of throwing them away. vLLM measured **2 to 22× lower TTFT** on repeated prompts, but **6% slower** when nothing is reused ([vLLM blog](https://vllm.ai/blog/2026-01-08-kv-offloading-connector)).
+- **Smaller notes**: store the KV cache in FP8, or NVFP4 on Blackwell (half of FP8, under 1% accuracy loss in NVIDIA's tests). Newer architectures shrink it at the source: DeepSeek's MLA cut it by 93%.
+
+::: {.callout-tip icon=false}
+## 💼 Practical tip for enterprise teams
+
+Your **prefix hit rate** is the most important number you're probably not tracking. Keep system prompts and tool schemas **stable and at the very start** of the prompt, and never rewrite the beginning of a conversation. One company saw its hit rate drop from about 85% to 45% just by truncating inputs differently ([LMCache paper](https://arxiv.org/abs/2510.09665)).
+:::
+
+### 2.4 Batching and disaggregation: organising the kitchen
+
+- **Continuous batching**: new requests join the batch at every step instead of waiting for the whole batch to finish. Default everywhere since 2023.
+- **Chunked prefill**: a 100K-token prompt is cut into chunks mixed with other users' decoding, so one huge prompt doesn't freeze everyone else. **2.6 to 5.6× more capacity** under latency targets ([Sarathi-Serve](https://arxiv.org/abs/2403.02310)).
+- **Prefill/decode disaggregation**: separate stations. Some GPUs only read prompts, others only write answers, and the KV cache travels between them over a fast network.
+
+```{mermaid}
+flowchart LR
+  R["Requests"] --> PG["Prefill GPUs<br>(read prompts)"]
+  PG -- "KV cache over<br>NVLink / RDMA" --> DG["Decode GPUs<br>(write answers)"]
+  DG --> A["Answers"]
+```
+
+It can be dramatic: on DeepSeek-V4.1 in November 2026, time to first token went from **12 s to 1.9 s** and throughput rose **2.9×**. But each token streamed a bit slower, and per-GPU efficiency was actually lower than the simple setup ([LMSYS](https://www.lmsys.org/blog/2026-11-19-deepseek-v41-h20)). NVIDIA's own rule of thumb: disaggregate when **inputs are long (over ~8K tokens) and outputs short**, and only with a fast network; balanced workloads are often better left together ([Dynamo docs](https://docs.nvidia.com/dynamo/v1.1.1/user-guides/disaggregated-serving)).
+
+**Long context (128K to 1M tokens)** combines four levers: split one long prompt across many GPUs (**context parallelism**: 1M tokens prefilled in 77 s on 128 H100s), **sparse attention** that only looks at the 2,048 most relevant past tokens (DeepSeek DSA, which came with a 50%+ API price cut), smaller KV caches, and offloading. For most companies, the cheapest long-context win is still: **don't re-prefill the same 100K-token document twice.**
+
+### 2.5 Smaller numbers: FP8, FP4 and friends
+
+**Analogy:** writing prices as "€12" instead of "€12.0347". You lose a little precision, but the menu is much smaller and faster to read.
+
+| Format | Size | Hardware | Quality |
+|---|---|---|---|
+| **FP8** | 8 bits | Hopper (H100) and newer | essentially lossless |
+| **MXFP4** | ~4.25 bits (blocks of 32 share a scale) | Blackwell | used by gpt-oss |
+| **NVFP4** | ~4.5 bits (blocks of 16 share a finer scale) | Blackwell | DeepSeek-R1 within ~1 point of FP8 |
+
+The big 2025-2026 shift: model makers now **train** their models to run in 4 bits (quantization-aware training) instead of compressing them afterwards. gpt-oss ships in MXFP4 (the 120B model fits on one 80 GB GPU), Kimi K2 Thinking in INT4, DeepSeek-V4 trains its experts in FP4. If a vendor ships a 4-bit checkpoint, serve it as is.
+
+::: {.callout-warning icon=false}
+## ⚠️ Reasoning models are fragile
+
+Compressing a reasoning model after training can look fine on easy benchmarks and still lose **15 to 25% on hard math (AIME)**; FP8 KV cache even collapsed accuracy on some 7B reasoning models ([study](https://arxiv.org/abs/2510.18672)). Always test on hard evals, not just MMLU.
+:::
+
+### 2.6 Mixture-of-Experts: a hospital with specialists
+
+Big modern models (DeepSeek, Kimi, gpt-oss) are **Mixture-of-Experts**: each token only visits a few "specialist" sub-networks out of hundreds. Serving them well means spreading experts across many GPUs (**wide expert parallelism**) and balancing the load so no specialist has a queue (**EPLB**). SGLang reproduced DeepSeek's recipe on 96 H100s at about **$0.20 per million output tokens**; load balancing alone gave 2.5× faster decode ([LMSYS](https://lmsys.org/blog/2025-05-05-large-scale-ep/)). On GB200 racks with FP4 experts, throughput per GPU is roughly **4 to 5× an H100**.
+
+### 2.7 The engines
+
+| Engine | Best for |
+|---|---|
+| **vLLM** | the default for self-hosting almost any open model, on the widest range of hardware |
+| **SGLang** | very large MoE reasoning models (DeepSeek, Kimi) and heavy customisation |
+| **TensorRT-LLM** | the last drop of performance on NVIDIA, if you can invest engineering time |
+| **NVIDIA Dynamo** (1.0 in March 2026) | not an engine but a conductor on top of the three above: disaggregation, KV-aware routing, KV tiering |
+| **llm-d** | Kubernetes-native serving on top of vLLM |
+| **llama.cpp / Ollama** | laptops, local and air-gapped single-user setups |
+
+The 2026 story: the advanced pieces (disaggregation, KV tiering, fast KV transfer) are now shared across engines, and **software alone keeps getting faster**: MLPerf showed 2.7× more throughput on the same GB300 hardware in six months.
+
+### 2.8 Reasoning models and the real cost
+
+Reasoning models write long hidden "thoughts", so serving becomes dominated by slow decode and full KV caches. The price of speed is steep: on B200, DeepSeek-R1 cost about **$0.56 per million output tokens at 50 tok/s per user, but about $4 at 125 tok/s per user** ([SemiAnalysis](https://newsletter.semianalysis.com/p/inferencex-v2-nvidia-blackwell-vs)). Meanwhile, the price of a fixed level of capability falls about **13× per year** ([Epoch AI](https://epoch.ai/publications/the-plunging-price-of-thought)).
+
+**For enterprise and FDE work:** budget per *task*, not per token; decide your interactivity target before comparing vendors, because it can move cost about 7×.
+
+## 3. Cheat sheet {#cheat-sheet}
+
+| Your situation | Stack these first |
+|---|---|
+| Chatbot or coding agent, few users at a time | MTP or EAGLE-3 + prefix caching |
+| Same system prompt / documents for everyone | prefix caching + cache-aware routing + offloading |
+| Long documents in, short answers out | chunked prefill, then disaggregation if you have RDMA |
+| Huge MoE model at scale | FP4/FP8 experts + wide expert parallelism + disaggregation |
+| One GPU, open model | vLLM (or llama.cpp locally) + a vendor 4-bit checkpoint |
+| Offline batch jobs | big batches, FP8/FP4, skip speculative decoding |
+
+::: {.callout-warning collapse="true"}
+## ⚠️ How to read the numbers in this post
+
+Almost every figure here is reported by the paper authors, the open-source project or the hardware vendor, on their own setup. Independent head-to-head comparisons on identical hardware are rare. Treat multipliers as "what's possible in a good case", and measure on your own traffic.
+:::
+
+## 4. Go further {#go-further}
+
+::: {.callout-note icon=false}
+## 📚 Go further
+
+- **Papers:** [PagedAttention / vLLM](https://arxiv.org/abs/2309.06180) · [SGLang](https://arxiv.org/abs/2312.07104) · [EAGLE-3](https://arxiv.org/abs/2503.01840) · [DFlash](https://arxiv.org/abs/2602.06036) · [DistServe](https://arxiv.org/abs/2401.09670) · [Sarathi-Serve](https://arxiv.org/abs/2403.02310) · [FlashAttention-4](https://arxiv.org/abs/2603.05451)
+- **Benchmarks:** [SemiAnalysis InferenceX](https://newsletter.semianalysis.com/p/inferencex-v2-nvidia-blackwell-vs) · [Epoch AI on falling prices](https://epoch.ai/publications/the-plunging-price-of-thought)
+- **Docs worth bookmarking:** [vLLM speculative decoding](https://docs.vllm.ai/en/latest/features/speculative_decoding/index.html) · [NVIDIA Dynamo disaggregation guide](https://docs.nvidia.com/dynamo/v1.1.1/user-guides/disaggregated-serving)
+- **Coming next on this blog:** build a KV cache from scratch, and speculative decoding in 5 minutes.
+:::
+
+## Recap {.unnumbered}
+
+- Prefill reads, decode writes; decode is the slow, memory-bound part.
+- The everyday big wins: prefix caching, speculative decoding, 4-bit checkpoints.
+- The at-scale wins: disaggregation and wide expert parallelism, only with fast networks and the right traffic.
+- Measure your own traffic (prefix hit rate, input/output lengths, concurrency, latency targets) before choosing.

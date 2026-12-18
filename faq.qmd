@@ -1,0 +1,21 @@
+---
+title: "FAQ"
+toc: false
+---
+
+::: {.faq}
+### Do I need a strong math background?
+No. Every post starts with a 3-line intuition and an analogy. The math comes later and is always explained in words.
+
+### What do I need to run the code?
+Python 3 and `numpy` (sometimes `matplotlib`). Every "Build" post also has an **Open in Colab** button, so you can run it in your browser with nothing installed.
+
+### Can I reuse your code?
+Yes. All code on this blog is under the MIT licence. A link back is appreciated.
+
+### Can I suggest a topic?
+Please do! Open an issue on [GitHub](https://github.com/DutyRisto/Blog/issues) or write to me.
+
+### I found a mistake.
+Thank you! Open an issue or a pull request on GitHub, and I'll fix it and credit you.
+:::

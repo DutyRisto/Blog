@@ -1,0 +1,51 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "AI From Scratch"            # TODO: pick your blog name
+  description: "AI concepts explained simply, then rebuilt from scratch in plain Python."
+  site-url: https://dutyristo.github.io/Blog   # TODO
+  repo-url: https://github.com/DutyRisto/Blog  # TODO
+  favicon: images/favicon.svg
+  open-graph: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    right:
+      - href: index.qmd
+        text: Posts
+      - href: topics.qmd
+        text: Topics
+      - href: skills.qmd
+        text: Skills
+      - href: archive.qmd
+        text: Archive
+      - href: about.qmd
+        text: About
+      - href: faq.qmd
+        text: FAQ
+  page-footer:
+    left: "© 2026 AI From Scratch"
+    right: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme: [darkly, theme.scss]
+    respect-user-color-scheme: false
+    toc: true
+    toc-location: body
+    toc-title: "Table of Contents"
+    toc-depth: 2
+    format-links: false
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: monokai
+    html-math-method: mathjax
+    link-external-newwindow: true
+    mermaid:
+      theme: dark
+
+execute:
+  freeze: auto   # code only re-runs when a post changes

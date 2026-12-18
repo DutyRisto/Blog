@@ -1,0 +1,37 @@
+---
+title: "About"
+toc: false
+---
+
+::: {.profile}
+![](images/avatar.svg){fig-alt="Profile picture"}
+
+::: {}
+**Ariste**<br>
+AI enthusiast · writes about AI from scratch<br>
+<!-- TODO: replace the avatar in images/ with your photo -->
+:::
+:::
+
+## Who we are
+
+**AI From Scratch** explains one AI idea at a time, for everyone from curious beginners to working engineers. TODO: a few lines about you, your background, and why you started this blog.
+
+## How every article works
+
+1. **Intuition**: the idea in three lines, with an everyday analogy.
+2. **How it works**: a plain explanation with a diagram.
+3. **Build it**: a small, from-scratch Python implementation you can run on a laptop.
+4. **Go further**: the original paper and where to dig deeper.
+
+There are two kinds of posts: **Paper X in 5 minutes** (a quick read) and **Build X from scratch** (a deep dive with runnable code and a Colab link).
+
+## Find us
+
+::: {.social-icons}
+[<i class="bi bi-github"></i> GitHub](https://github.com/DutyRisto)
+[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE)
+[<i class="bi bi-twitter-x"></i> X](https://x.com/YOUR-HANDLE)
+[<i class="bi bi-youtube"></i> YouTube](https://www.youtube.com/@YOUR-CHANNEL)
+[<i class="bi bi-envelope"></i> Email](mailto:you@example.com)
+:::
