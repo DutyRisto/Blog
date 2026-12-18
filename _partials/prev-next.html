@@ -1,0 +1,39 @@
+<script>
+// Adds "Previous / Next" links at the end of each article,
+// following the order of the home page (newest at the top).
+(async () => {
+  const path = location.pathname;
+  const i = path.indexOf("/posts/");
+  if (i < 0) return;
+  const root = path.slice(0, i + 1);                    // e.g. "/Blog/"
+  const here = path.slice(i).replace(/index\.html$/, "").replace(/\/?$/, "/");
+  try {
+    const listings = await (await fetch(root + "listings.json")).json();
+    const items = (listings.find(l => l.listing === "/index.html") || {}).items || [];
+    const norm = p => p.replace(/index\.html$/, "");
+    const k = items.map(norm).indexOf(here);
+    if (k < 0) return;
+    const title = async p => {
+      const html = await (await fetch(root + p.replace(/^\//, ""))).text();
+      const m = html.match(/<h1 class="title">([\s\S]*?)<\/h1>/);
+      return m ? m[1].replace(/<[^>]+>/g, "").trim() : "Article";
+    };
+    const make = async (p, cls, label) => {
+      const a = document.createElement("a");
+      a.className = cls;
+      a.href = root + norm(p).replace(/^\//, "");
+      const s = document.createElement("span"); s.className = "label"; s.textContent = label;
+      const t = document.createElement("span"); t.textContent = await title(p);
+      a.append(s, t);
+      return a;
+    };
+    const nav = document.createElement("nav");
+    nav.className = "post-nav";
+    nav.setAttribute("aria-label", "More articles");
+    if (k > 0) nav.append(await make(items[k - 1], "prev", "← Previous"));
+    if (k < items.length - 1) nav.append(await make(items[k + 1], "next", "Next →"));
+    const main = document.querySelector("main.content") || document.body;
+    main.append(nav);
+  } catch (e) { /* no navigation if the files can't be read */ }
+})();
+</script>

@@ -30,8 +30,8 @@ There are two kinds of posts: **Paper X in 5 minutes** (a quick read) and **Buil
 
 ::: {.social-icons}
 [<i class="bi bi-github"></i> GitHub](https://github.com/DutyRisto)
-[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE)
-[<i class="bi bi-twitter-x"></i> X](https://x.com/YOUR-HANDLE)
-[<i class="bi bi-youtube"></i> YouTube](https://www.youtube.com/@YOUR-CHANNEL)
-[<i class="bi bi-envelope"></i> Email](mailto:you@example.com)
+[<i class="bi bi-linkedin"></i> LinkedIn]{.social-placeholder}
+[<i class="bi bi-twitter-x"></i> X]{.social-placeholder}
+[<i class="bi bi-youtube"></i> YouTube]{.social-placeholder}
+[<i class="bi bi-envelope"></i> Email]{.social-placeholder}
 :::

@@ -14,7 +14,7 @@ The building blocks everything else rests on: neurons, gradients, attention, tra
 ::: {.topic-plan}
 **On the menu**
 
-- Build a perceptron from scratch ✅
+- Build a perceptron from scratch
 - Attention Is All You Need, in 5 minutes ✅
 - Build backpropagation from scratch
 - Build a mini-GPT from scratch

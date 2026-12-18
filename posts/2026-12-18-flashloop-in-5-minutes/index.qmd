@@ -1,7 +1,7 @@
 ---
 title: "FlashLoop, in 5 minutes"
 subtitle: "How to make looped transformers 1.6× faster and 6× lighter on memory, without retraining them"
-date: 2026-12-18
+date: 2026-12-16
 categories: [Paper in 5 minutes, LLM Inference, Advanced]
 image: thumbnail.svg
 description: "Looped transformers reuse the same block many times. FlashLoop notices that later loops barely change anything, and skips most of that repeated work."

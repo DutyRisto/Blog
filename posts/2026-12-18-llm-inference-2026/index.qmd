@@ -1,7 +1,7 @@
 ---
 title: "LLM inference in 2026, explained simply"
 subtitle: "The techniques that make models fast and cheap to serve, and when each one actually helps"
-date: 2026-12-18
+date: 2026-12-17
 categories: [Deep dive, LLM Inference, Intermediate]
 image: thumbnail.svg
 description: "Speculative decoding, KV caching, disaggregation, FP4, expert parallelism and the engines behind them: what they are, what they buy you, and when to use them."

@@ -2,3 +2,6 @@
 author: "Ariste"
 title-block-banner: false
 comments: false   # set up giscus later if you want comments
+format:
+  html:
+    include-after-body: ../_partials/prev-next.html

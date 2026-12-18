@@ -1,7 +1,7 @@
 ---
 title: "Attention Is All You Need, in 5 minutes"
 subtitle: "The 2017 paper behind ChatGPT, Claude and almost every modern AI model"
-date: 2026-12-18
+date: 2026-12-15
 categories: [Paper in 5 minutes, Foundations, Intermediate]
 image: thumbnail.svg
 description: "How the Transformer replaced reading word-by-word with letting every word look at every other word."

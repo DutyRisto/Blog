@@ -145,3 +145,15 @@ main.content table td, main.content table th { font-size: .92rem; }
 .skill-card { background: $entry; border: 1px solid $border; border-radius: 8px; padding: 1rem 1.2rem; }
 .skill-card h3 { font-size: 1.1rem; margin: 0 0 .4rem; border: none; }
 .skill-card p { color: $secondary; font-size: .92rem; margin-bottom: .4rem; }
+
+// social items without a link yet: same look, not clickable
+.social-links .social-placeholder { color: $primary-tx; background: $entry; border: 1px solid $tertiary; border-radius: 999px; padding: .2rem .75rem; font-size: .85rem; cursor: default; }
+.social-icons .social-placeholder { color: $secondary; cursor: default; }
+
+// previous / next article
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 3rem 0 1rem; }
+.post-nav a { display: block; background: $entry; border: 1px solid $border; border-radius: 8px; padding: .9rem 1.1rem; color: $primary-tx !important; text-decoration: none !important; }
+.post-nav a:hover { border-color: $tertiary; }
+.post-nav .label { display: block; font-size: .8rem; color: $secondary; margin-bottom: .2rem; }
+.post-nav .next { text-align: right; grid-column: 2; }
+@media (max-width: 540px) { .post-nav { grid-template-columns: 1fr; } .post-nav .next { grid-column: 1; } }

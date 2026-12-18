@@ -8,7 +8,6 @@ listing:
   template: _partials/post-card.ejs
   date-format: "MMMM D, YYYY"
   fields: [title, description, date, categories, reading-time, path, image]
-  feed: true
 ---
 
 ::: {.home-profile}
@@ -23,11 +22,10 @@ I cover **LLM inference, agents, alignment & safety and vision-language models**
 
 ::: {.social-links}
 [<i class="bi bi-github"></i> GitHub](https://github.com/DutyRisto)
-[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE)
-[<i class="bi bi-twitter-x"></i> X](https://x.com/YOUR-HANDLE)
-[<i class="bi bi-youtube"></i> YouTube](https://www.youtube.com/@YOUR-CHANNEL)
-[<i class="bi bi-envelope"></i> Email](mailto:you@example.com)
-[<i class="bi bi-rss"></i> RSS](index.xml)
+[<i class="bi bi-linkedin"></i> LinkedIn]{.social-placeholder}
+[<i class="bi bi-twitter-x"></i> X]{.social-placeholder}
+[<i class="bi bi-youtube"></i> YouTube]{.social-placeholder}
+[<i class="bi bi-envelope"></i> Email]{.social-placeholder}
 :::
 :::
 :::
